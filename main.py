@@ -27,11 +27,21 @@ ONE_LINER = r"""import random;from collections import Counter;random.seed(7);g={
 
 
 def main():
+    # Gate check (the brief's sealed scorer refuses entry.txt outside 1-500
+    # chars): fail loudly here instead of writing an invalid entry.
+    encoded = ONE_LINER.encode("utf-8")
+    if not 1 <= len(ONE_LINER) <= 500:
+        raise SystemExit(f"one-liner is {len(ONE_LINER)} chars, must be 1-500")
+    if ONE_LINER.strip() == "" or "\n" in ONE_LINER:
+        raise SystemExit("one-liner must be one non-blank physical line")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(ONE_LINER)
+    with open(path, "rb") as handle:
+        if handle.read() != encoded:
+            raise SystemExit("entry.txt does not match the one-liner")
 
 
 if __name__ == "__main__":
